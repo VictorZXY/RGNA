@@ -1,4 +1,4 @@
-<h1 align="center">Learnable Rank-Gated Neighbourhood Aggregation for<br>Expressive and Flexible Graph Neural Networks</h1>
+<h1 align="center">Learnable Rank-Gated Neighbourhood Aggregation for Expressive and Flexible Graph Neural Networks</h1>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white" alt="Python 3.10">
