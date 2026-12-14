@@ -1,0 +1,43 @@
+experiment_name: rgna_cora
+
+# Smoke test for the node-level path: it checks that the loss decreases, that the split masks are
+# honoured and that the model predicts one row per node. The hyperparameters are not tuned and the
+# accuracy is not a target.
+#
+# No `readout` key: the resolver sets readout=None for node-level datasets, since configargparse
+# stringifies nested model_args and a YAML `readout: null` would arrive as the string 'None'.
+model: RGNA
+model_args:
+  hidden_channels: 128
+  out_channels: 128
+  num_layers: 3
+  num_pre_layers: 1
+  num_post_layers: 1
+  num_pred_layers: 3
+  dropout: 0.5
+  residual: true
+
+# Dataset specific arguments/hyperparameters
+dataset: Cora
+data_args:
+  root: data/
+
+# Training specific arguments/hyperparameters
+cuda: 0
+mem_fraction: 0.85
+seed: 42
+train_args:
+  runs: 1
+  epochs: 150
+  eval_interval: 10
+  loss_fn: CrossEntropyLoss
+  optimizer: Adam
+  optimizer_kwargs:
+    lr: 1.0e-3
+    weight_decay: 5.0e-4
+  scheduler: ReduceLROnPlateau
+  scheduler_kwargs:
+    mode: max
+  evaluator: AccuracyEvaluator
+checkpoint_dir: out/checkpoints/
+log_dir: out/logs/

@@ -1,0 +1,50 @@
+experiment_name: rgna_exp_ungated
+
+# Rank gate ablation on EXP, without the gate. Identical to rgna_exp.yaml except `rank_mode: none`,
+# which keeps the gate module built but never engaged, so every RGNAConv is a plain sum-of-messages
+# aggregator and the nauty canonical order reaches nothing in the model.
+#
+# Same protocol as rgna_exp.yaml: one 10-fold sweep per seed, launched as `--seed <s>
+# --experiment_name rgna_exp_ungated_seed<s>`.
+
+# Model specific arguments/hyperparameters
+model: RGNA
+model_args:
+  hidden_channels: 64
+  out_channels: 64
+  num_layers: 8
+  num_pre_layers: 1
+  num_post_layers: 1
+  num_pred_layers: 3
+  dropout: 0.0
+  readout: attention
+  residual: true
+  rank_mode: none
+
+# Dataset specific arguments/hyperparameters
+dataset: EXP
+data_args:
+  root: data/exp/
+  batch_size: 20
+
+# Training specific arguments/hyperparameters
+cuda: 0
+seed: 42
+train_args:
+  runs: 10
+  epochs: 500
+  eval_interval: 50
+  loss_fn: CrossEntropyLoss
+  optimizer: Adam
+  optimizer_kwargs:
+    lr: 1.0e-3
+    weight_decay: 0
+  scheduler: ReduceLROnPlateau
+  scheduler_kwargs:
+    mode: max
+    factor: 0.7
+    patience: 5
+    min_lr: 1.0e-3
+  evaluator: AccuracyEvaluator
+checkpoint_dir: out/checkpoints/
+log_dir: out/logs/

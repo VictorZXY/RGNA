@@ -1,0 +1,43 @@
+experiment_name: rgna_questions_ungated
+
+# Rank gate ablation on Questions, without the gate, at the tuned hyperparameters. Identical to its
+# twin rgna_questions_gated.yaml except `rank_mode: none`, which keeps the gate module built but
+# never engaged, so every RGNAConv is a plain sum-of-messages aggregator.
+# runs=10 maps one run to each of Questions' 10 official split columns (the resolver rides the
+# per-split loader triples on the train_loader as cv_folds), so the arms are paired by split.
+#
+# No `readout` key: the resolver sets readout=None for node-level datasets, since configargparse
+# stringifies nested model_args and a YAML `readout: null` would arrive as the string 'None'.
+model: RGNA
+model_args:
+  hidden_channels: 64
+  out_channels: 64
+  num_layers: 2
+  num_pre_layers: 1
+  num_post_layers: 1
+  num_pred_layers: 3
+  dropout: 0.616143
+  residual: true
+  rank_mode: none
+
+# Dataset specific arguments/hyperparameters
+dataset: Questions
+data_args:
+  root: data/questions/
+
+# Training specific arguments/hyperparameters
+cuda: 0
+mem_fraction: 0.30
+seed: 42
+train_args:
+  runs: 10
+  epochs: 1000
+  eval_interval: 100
+  loss_fn: BCEWithLogitsLoss
+  optimizer: Adam
+  optimizer_kwargs:
+    lr: 0.0048711
+    weight_decay: 5.3e-6
+  evaluator: ROCAUCEvaluator
+checkpoint_dir: out/checkpoints/
+log_dir: out/logs/

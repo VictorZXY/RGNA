@@ -1,0 +1,42 @@
+experiment_name: rgna_arxiv_gated
+
+# Rank gate ablation on ogbn-arxiv, with the gate, at the tuned hyperparameters. Its twin
+# rgna_arxiv_ungated.yaml adds `rank_mode: none` and is otherwise identical, so the two differ only
+# in whether RGNAConv's rank gate engages. The arms are paired by run.
+#
+# No `readout` key: the resolver sets readout=None for node-level datasets, since configargparse
+# stringifies nested model_args and a YAML `readout: null` would arrive as the string 'None'.
+model: RGNA
+model_args:
+  hidden_channels: 128
+  out_channels: 128
+  num_layers: 3
+  num_pre_layers: 1
+  num_post_layers: 1
+  num_pred_layers: 3
+  dropout: 0.486877
+  residual: true
+
+# Dataset specific arguments/hyperparameters
+dataset: ogbn-arxiv
+data_args:
+  root: data/
+
+# Training specific arguments/hyperparameters
+cuda: 3
+mem_fraction: 0.45
+seed: 42
+train_args:
+  runs: 10
+  epochs: 2000
+  eval_interval: 200
+  loss_fn: CrossEntropyLoss
+  optimizer: Adam
+  optimizer_kwargs:
+    lr: 0.00118411
+    weight_decay: 1.58215e-5
+  evaluator: OGBNodeEvaluator
+  evaluator_kwargs:
+    name: ogbn-arxiv
+checkpoint_dir: out/checkpoints/
+log_dir: out/logs/

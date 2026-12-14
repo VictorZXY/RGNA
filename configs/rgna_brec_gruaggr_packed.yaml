@@ -1,0 +1,36 @@
+experiment_name: rgna_brec_gruaggr_packed
+
+# Rank gate ablation on BREC, GRU aggregator without zero padding in place of the gated sum.
+# Identical to rgna_brec.yaml except `rank_mode: none` (no rank gate), `aggr_mode: gru_packed` and
+# `max_num_elements: 30` (the dataset-wide maximum in-degree): each RGNAConv runs the GRU of PyG's
+# GRUAggregation over its unmodulated messages in the neighbours' nauty canonical order and reads
+# the output at the last real neighbour, i.e. the final hidden state over the real neighbours alone;
+# PyG's own GRUAggregation (rgna_brec_gruaggr) instead outputs the last step of the zero-padded
+# sequence. `gate_init_std` is kept as in rgna_brec_ungated.yaml; the gate it initializes is never
+# used.
+model: RGNA
+model_args:
+  hidden_channels: 64
+  out_channels: 64
+  num_layers: 8
+  num_pre_layers: 1
+  num_post_layers: 1
+  dropout: 0.0
+  readout: attention
+  residual: true
+  batch_norm: true
+  rank_mode: none
+  aggr_mode: gru_packed
+  max_num_elements: 30
+  gate_init_std: 0.1
+
+# Dataset specific arguments/hyperparameters
+dataset: BREC
+data_args:
+  root: data/brec
+
+# Evaluation specific arguments/hyperparameters
+cuda: 1
+seed: 42
+s_epsilon: true
+log_dir: out/logs/

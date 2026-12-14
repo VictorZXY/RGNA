@@ -1,0 +1,31 @@
+experiment_name: rgna_brec_ungated
+
+# Rank gate ablation on BREC, without the gate. Identical to rgna_brec.yaml except `rank_mode:
+# none`, which keeps the gate module built but never engaged, so every RGNAConv is a plain
+# sum-of-messages aggregator and the nauty canonical order reaches nothing in the model.
+# `gate_init_std` is kept only so that every other module draws the same initial weights as in the
+# gated run; the gate it initializes is never used.
+model: RGNA
+model_args:
+  hidden_channels: 64
+  out_channels: 64
+  num_layers: 8
+  num_pre_layers: 1
+  num_post_layers: 1
+  dropout: 0.0
+  readout: attention
+  residual: true
+  batch_norm: true
+  rank_mode: none
+  gate_init_std: 0.1
+
+# Dataset specific arguments/hyperparameters
+dataset: BREC
+data_args:
+  root: data/brec
+
+# Evaluation specific arguments/hyperparameters
+cuda: 1
+seed: 42
+s_epsilon: true
+log_dir: out/logs/

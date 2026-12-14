@@ -1,0 +1,31 @@
+experiment_name: rgna_brec
+
+# `gate_init_std: 0.1` starts the gate slightly off one instead of exactly at one. From an exact
+# start, two 1-WL-equivalent graphs have identical embeddings at step 0, so the short per-pair
+# budget of BREC must first push the gate off one before any separating signal exists. The setting
+# is internal to RGNA and changes neither its permutation invariance nor the data pipeline; the
+# configs of the other datasets keep the default of 0.
+model: RGNA
+model_args:
+  hidden_channels: 64
+  out_channels: 64
+  num_layers: 8
+  num_pre_layers: 1
+  num_post_layers: 1
+  dropout: 0.0
+  readout: attention
+  residual: true
+  batch_norm: true
+  rank_mode: position
+  gate_init_std: 0.1
+
+# Dataset specific arguments/hyperparameters
+dataset: BREC
+data_args:
+  root: data/brec
+
+# Evaluation specific arguments/hyperparameters
+cuda: 1
+seed: 42
+s_epsilon: true
+log_dir: out/logs/

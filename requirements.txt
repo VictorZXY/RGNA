@@ -1,0 +1,13 @@
+torch
+torchvision
+torch_geometric
+pyg_lib
+torch_scatter
+torch_sparse
+torch_cluster
+ogb
+scikit-learn
+optuna
+configargparse
+pyyaml
+pynauty

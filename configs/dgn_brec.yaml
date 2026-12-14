@@ -1,0 +1,31 @@
+experiment_name: dgn_brec
+
+# `canonical: false` keeps the raw graph6 node order of the benchmark instead of the shared nauty
+# canonical order, because that order is part of RGNA's method and not of DGN's. The processed
+# graphs and the eigenvector field are cached under their own names.
+model: DGN
+model_args:
+  hidden_channels: 64
+  out_channels: 64
+  num_layers: 8
+  aggregators: [mean, dir1-dx, dir1-av]
+  scalers: [identity, amplification, attenuation]
+  num_eig_vec: 1
+  num_pre_layers: 1
+  num_post_layers: 1
+  dropout: 0.0
+  readout: attention
+  residual: true
+  batch_norm: true
+
+# Dataset specific arguments/hyperparameters
+dataset: BREC
+data_args:
+  root: data/brec
+  canonical: false
+
+# Evaluation specific arguments/hyperparameters
+cuda: 1
+seed: 42
+s_epsilon: true
+log_dir: out/logs/
